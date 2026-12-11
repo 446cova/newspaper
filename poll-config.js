@@ -13,8 +13,7 @@ window.POLL_CONFIG = {
     { id: "sports", text: "Спортивный турнир между классами" },
     { id: "other", text: "Творческий конкурс" }
   ],
-  // Вставь URL проекта Supabase и anon/public key после настройки.
-  // Пока оба поля пустые — работает локальный демо-режим.
-  supabaseUrl: "",
+  // Project URL Supabase. Публичный ключ добавим отдельно.
+  supabaseUrl: "https://nqpifcndtsglrenfukak.supabase.co",
   supabaseAnonKey: ""
 };
