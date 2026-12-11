@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffdf8"><title>Результаты опроса — СОВА</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../style.css"><script src="../poll-config.js"></script><script src="../poll.js"></script>
+</head>
+<body>
+  <header class="masthead"><div class="masthead-inner"><div class="owl" aria-hidden="true">🦉</div><a class="wordmark" href="../">СОВА</a><div class="publication"><b>ГБОУ ГИМНАЗИЯ № 446</b><span>Школьная газета · онлайн</span><small>ИТОГИ ГОЛОСОВАНИЯ</small></div></div><div class="color-stripe"><i></i><i></i><i></i><i></i><i></i><i></i></div></header>
+  <main class="layout">
+    <nav class="crumbs"><a href="../">Главная</a><span> / </span><span>Результаты</span></nav>
+    <section class="intro"><span class="eyebrow">ЧТО ДУМАЮТ ЧИТАТЕЛИ</span><h1>Результаты опроса</h1><p>Здесь собраны ответы участников. Страница обновляется при открытии.</p></section>
+    <section class="poll-card"><div class="poll-topline"><span class="tag">РЕЗУЛЬТАТЫ</span><span class="question-number">СОВА · ОПРОС</span></div><h2 id="question"></h2><div id="results" class="result-list">Загружаем результаты…</div><p id="total" class="total"></p><div class="poll-footer"><span id="mode"></span><a href="../">← Вернуться к голосованию</a></div></section>
+  </main>
+  <footer><b>ШКОЛЬНАЯ ГАЗЕТА «СОВА»</b><span>ГБОУ ГИМНАЗИЯ № 446</span></footer>
+  <script>
+    (async () => {
+      const c = window.POLL_CONFIG;
+      document.title = "Результаты: " + c.title + " — СОВА";
+      document.getElementById("question").textContent = c.question;
+      const box = document.getElementById("results");
+      try {
+        const counts = await window.SovaPoll.counts();
+        const total = c.options.reduce((sum, option) => sum + (counts[option.id] || 0), 0);
+        box.replaceChildren();
+        c.options.forEach((option, index) => {
+          const n = counts[option.id] || 0;
+          const pct = total ? Math.round(n * 100 / total) : 0;
+          const item = document.createElement("div"); item.className = "result-item";
+          const heading = document.createElement("div"); heading.className = "result-heading";
+          const name = document.createElement("span"); name.textContent = option.text;
+          const value = document.createElement("b"); value.textContent = pct + "% · " + n;
+          heading.append(name, value);
+          const track = document.createElement("div"); track.className = "result-track";
+          const fill = document.createElement("div"); fill.className = "result-fill";
+          fill.style.width = pct + "%"; fill.style.background = window.SovaPoll.colors[index % window.SovaPoll.colors.length];
+          track.append(fill); item.append(heading, track); box.append(item);
+        });
+        document.getElementById("total").textContent = "Всего голосов: " + total;
+        document.getElementById("mode").textContent = window.SovaPoll.remoteEnabled ? "Общая статистика" : "Демо-режим: данные только в этом браузере";
+      } catch (e) { box.textContent = e.message || "Не удалось загрузить результаты."; }
+    })();
+  </script>
+</body></html>
