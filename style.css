@@ -13,3 +13,10 @@
 .note-card{background:#eaf1ff;border:1px solid #dce7ff}
 .note-icon{color:var(--blue)}
 @media(max-width:560px){.intro p{font-size:16px}.poll-card{padding:20px}}
+
+/* Editorial details: keyboard focus, calm motion, and a time-aware welcome */
+#greeting{max-width:100%;line-height:1.45}
+#edition-date{font-size:11px;letter-spacing:.08em;color:var(--navy);opacity:.72}
+a:focus-visible,button:focus-visible,.option:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:4px}
+.option:has(input:focus-visible){border-color:var(--blue)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
