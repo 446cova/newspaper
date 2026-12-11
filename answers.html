@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffdf8">
+  <title>Результаты опроса — СОВА</title>
+  <meta name="description" content="Интерактивная статистика голосования школьной газеты «СОВА».">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <script src="./poll-config.js"></script>
+  <style>
+    :root{--paper:#fffdf8;--ink:#1e2433;--navy:#14213d;--blue:#2f7bee;--orange:#ff7a1a;--sun:#ffc93c;--teal:#1fa6a0;--violet:#7c5cfc;--pink:#e8487f;--muted:#77808d;--line:#eee6da;--card:#fff}
+    *{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 "Fira Sans",system-ui,sans-serif}
+    .mast{max-width:1080px;margin:18px auto 0;padding:22px 32px 28px;background:#ffe0c9;border-radius:24px;position:relative;overflow:hidden}.mast:after{content:"";position:absolute;width:260px;height:260px;border-radius:50%;background:#ffc79a;right:-80px;top:-170px}.mastin{position:relative;z-index:1;display:flex;align-items:center;gap:16px;flex-wrap:wrap}.owl{font-size:52px}.brand{font-size:clamp(48px,9vw,76px);font-weight:900;line-height:1;text-decoration:none;letter-spacing:.02em;background:linear-gradient(180deg,#4fa3ff,#2f7bee 55%,#ff7a1a);color:transparent;background-clip:text}.meta{margin-left:auto;text-align:right;display:grid;color:var(--navy);font-size:13px}.meta b{font-size:15px}.meta a{margin-top:6px;color:var(--blue);font-weight:800;text-decoration:none}.stripe{height:7px;position:absolute;bottom:0;left:0;right:0;background:linear-gradient(90deg,var(--orange) 0 16.6%,var(--sun) 16.6% 33.2%,var(--teal) 33.2% 49.8%,var(--blue) 49.8% 66.4%,var(--violet) 66.4% 83%,var(--pink) 83%)}
+    main{max-width:1040px;margin:38px auto 70px;padding:0 22px}.back{display:inline-flex;align-items:center;gap:8px;color:var(--blue);font-weight:800;text-decoration:none;font-size:14px}.kicker{margin:30px 0 8px;color:var(--orange);font-size:12px;font-weight:900;letter-spacing:.12em}.heading{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap}.heading h1{font-size:clamp(34px,6vw,54px);line-height:1.06;letter-spacing:-.04em;color:var(--navy);margin:0}.heading p{margin:10px 0 0;color:var(--muted)}.live{display:inline-flex;align-items:center;gap:8px;background:#e8f5ef;color:#16796f;border-radius:99px;padding:8px 13px;font-size:12px;font-weight:800}.dot{width:7px;height:7px;background:#1fa67b;border-radius:50%}
+    .question{margin-top:26px;padding:25px 28px;border-radius:22px;background:#14213d;color:white;box-shadow:0 12px 32px #14213d18}.question small{color:#ffc93c;font-weight:800;letter-spacing:.1em}.question h2{font-size:clamp(22px,4vw,30px);line-height:1.25;margin:9px 0 0}
+    .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px}.stat{background:white;border:1px solid var(--line);border-radius:18px;padding:18px 20px}.stat span{display:block;color:var(--muted);font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase}.stat strong{display:block;color:var(--navy);font-size:32px;line-height:1.15;margin-top:7px;font-weight:900}.stat em{font-style:normal;color:var(--muted);font-size:12px}
+    .charts{display:grid;grid-template-columns:1.05fr 1.4fr;gap:16px;margin-top:16px}.panel{background:white;border:1px solid var(--line);border-radius:22px;padding:23px;min-width:0}.panel-head{display:flex;justify-content:space-between;gap:12px;align-items:center}.panel h3{margin:0;color:var(--navy);font-size:17px}.panel-head span{font-size:11px;color:var(--muted);font-weight:700}.donut-wrap{display:flex;align-items:center;justify-content:center;padding:24px 0 18px}.donut{width:min(220px,60vw);aspect-ratio:1;border-radius:50%;position:relative;background:conic-gradient(#eee 0deg 360deg)}.donut:after{content:"";position:absolute;inset:22%;background:#fff;border-radius:50%}.donut-center{position:absolute;z-index:1;inset:0;display:grid;align-content:center;justify-items:center}.donut-center strong{font-size:34px;line-height:1;color:var(--navy);font-weight:900}.donut-center span{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em}
+    .legend{display:grid;gap:10px}.legend-item{display:flex;align-items:center;gap:9px;font-size:12px;color:#596273}.swatch{width:9px;height:9px;border-radius:3px;flex:none}.legend-item b{margin-left:auto;color:var(--navy);font-size:12px}
+    .bars{display:grid;gap:19px;margin-top:24px}.bar-top{display:flex;justify-content:space-between;gap:12px;align-items:start}.bar-label{font-weight:700;color:var(--navy);font-size:14px}.bar-value{font-size:13px;font-weight:900;color:var(--navy);white-space:nowrap}.track{height:12px;background:#f1eee9;border-radius:99px;overflow:hidden;margin-top:9px}.fill{height:100%;border-radius:99px;min-width:0;transition:width .65s cubic-bezier(.2,.7,.2,1)}
+    .insight{margin-top:16px;padding:18px 21px;border-radius:18px;background:#fff1df;border:1px solid #ffe2c3;display:flex;gap:13px;align-items:center}.insight i{font-style:normal;font-size:24px}.insight b{display:block;color:var(--navy)}.insight p{margin:2px 0 0;color:#687080;font-size:13px}
+    .empty,.error{margin-top:18px;border-radius:18px;padding:18px 20px;background:#fff7eb;color:#71532d;border:1px solid #f3dfc3}.error{background:#fff0ef;color:#9b3f37;border-color:#f1d2cf}.refresh{border:0;border-radius:12px;background:var(--navy);color:white;font:700 13px inherit;padding:10px 15px;cursor:pointer;margin-top:12px}
+    footer{border-top:3px solid var(--orange);background:#fff0c1;text-align:center;padding:22px 12px;color:var(--navy);font-size:12px;letter-spacing:.05em;display:grid}footer span{opacity:.7}
+    @media(max-width:720px){.charts{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}.stats .stat:last-child{grid-column:1/-1}.mast{margin:10px 10px 0;padding:18px 20px 25px}.meta{margin-left:0;text-align:left}.heading{align-items:start}.panel{padding:19px}}
+    @media(max-width:420px){.stats{gap:9px}.stat{padding:14px}.stat strong{font-size:27px}.question{padding:21px}}
+  </style>
+</head>
+<body>
+  <header class="mast"><div class="mastin"><span class="owl">🦉</span><a class="brand" href="./">СОВА</a><div class="meta"><b>ГБОУ ГИМНАЗИЯ № 446</b><span>Школьная газета · онлайн</span><a href="./">← Вернуться к голосованию</a></div></div><div class="stripe"></div></header>
+  <main>
+    <a class="back" href="./">← На страницу опроса</a>
+    <div class="heading"><div><div class="kicker">ЦИФРЫ ГОВОРЯТ</div><h1>Голоса в деталях.</h1><p>Результаты опроса читателей «СОВЫ»</p></div><div class="live"><i class="dot"></i> Обновляется в реальном времени</div></div>
+    <section class="question"><small>ТЕКУЩИЙ ВОПРОС</small><h2 id="question">Загружаем результаты…</h2></section>
+    <section class="stats">
+      <article class="stat"><span>Всего голосов</span><strong id="total">—</strong><em>учтённых ответов</em></article>
+      <article class="stat"><span>Вариантов ответа</span><strong id="options-count">—</strong><em>в этом опросе</em></article>
+      <article class="stat"><span>Лидер опроса</span><strong id="leader" style="font-size:21px">—</strong><em id="leader-share">по числу голосов</em></article>
+    </section>
+    <section class="charts" id="charts" hidden>
+      <article class="panel"><div class="panel-head"><h3>Распределение голосов</h3><span>ДОЛИ</span></div><div class="donut-wrap"><div class="donut" id="donut"><div class="donut-center"><strong id="donut-total">0</strong><span>голосов</span></div></div></div><div class="legend" id="legend"></div></article>
+      <article class="panel"><div class="panel-head"><h3>Популярность ответов</h3><span>ПО ВАРИАНТАМ</span></div><div class="bars" id="bars"></div></article>
+    </section>
+    <div class="insight" id="insight" hidden><i>✦</i><div><b id="insight-title">Картина опроса</b><p id="insight-text"></p></div></div>
+    <div class="empty" id="empty" hidden>Пока нет голосов. Как только появятся первые ответы, диаграммы обновятся автоматически.</div>
+    <div class="error" id="error" hidden></div>
+  </main>
+  <footer><b>ШКОЛЬНАЯ ГАЗЕТА «СОВА»</b><span>ГБОУ ГИМНАЗИЯ № 446</span></footer>
+  <script>
+  (() => {
+    const cfg=window.POLL_CONFIG, colors=["#ff7a1a","#2f7bee","#1fa6a0","#7c5cfc","#e8487f","#e8b52e"];
+    const $=id=>document.getElementById(id);
+    $("question").textContent=cfg.question;
+    $("options-count").textContent=cfg.options.length;
+    const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+    async function load(){
+      $("error").hidden=true;
+      try{
+        const key=cfg.supabaseAnonKey;
+        const headers={apikey:key};
+        if(key&&!key.startsWith("sb_publishable_"))headers.Authorization="Bearer "+key;
+        const url=cfg.supabaseUrl.replace(/\/$/,"")+"/rest/v1/votes?select=option_id&poll_id=eq."+encodeURIComponent(cfg.id);
+        const res=await fetch(url,{headers,cache:"no-store"});
+        if(!res.ok){const body=await res.json().catch(()=>({}));throw new Error((body.message||body.hint||"Не удалось загрузить данные")+(body.code?" ["+body.code+"]":""));}
+        const rows=await res.json(), counts={};
+        cfg.options.forEach(o=>counts[o.id]=0);
+        rows.forEach(r=>{if(Object.prototype.hasOwnProperty.call(counts,r.option_id))counts[r.option_id]++;});
+        render(counts);
+      }catch(e){$("error").hidden=false;$("error").innerHTML="<b>Не удалось загрузить статистику.</b><br>"+esc(e.message)+"<br>Проверьте публичный доступ на чтение таблицы votes в Supabase.";}
+    }
+    function render(counts){
+      const total=Object.values(counts).reduce((a,b)=>a+b,0);
+      const ranked=cfg.options.map((o,i)=>({...o,count:counts[o.id]||0,color:colors[i%colors.length]})).sort((a,b)=>b.count-a.count);
+      $("total").textContent=total.toLocaleString("ru-RU");$("donut-total").textContent=total.toLocaleString("ru-RU");
+      if(!total){$("charts").hidden=true;$("empty").hidden=false;$("insight").hidden=true;$("leader").textContent="—";$("leader-share").textContent="пока нет ответов";return;}
+      $("empty").hidden=true;$("charts").hidden=false;$("insight").hidden=false;
+      const segments=ranked.filter(x=>x.count>0);let cursor=0;
+      const stops=ranked.map(x=>{const start=cursor;cursor+=x.count/total*360;return x.color+" "+start+"deg "+cursor+"deg";});
+      $("donut").style.background="conic-gradient("+stops.join(",")+")";
+      $("legend").innerHTML=ranked.map(x=>'<div class="legend-item"><i class="swatch" style="background:'+x.color+'"></i><span>'+esc(x.text)+'</span><b>'+Math.round(x.count/total*100)+'%</b></div>').join("");
+      $("bars").innerHTML=ranked.map(x=>'<div><div class="bar-top"><span class="bar-label">'+esc(x.text)+'</span><span class="bar-value">'+x.count+' · '+Math.round(x.count/total*100)+'%</span></div><div class="track"><div class="fill" style="width:'+(x.count/total*100)+'%;background:'+x.color+'"></div></div></div>').join("");
+      const leader=ranked[0];$("leader").textContent=leader.text;$("leader-share").textContent=Math.round(leader.count/total*100)+"% всех голосов";
+      $("insight-title").textContent=leader.count===ranked[ranked.length-1].count?"Пока все варианты наравне":"Лидирует: "+leader.text;
+      $("insight-text").textContent=leader.count===ranked[ranked.length-1].count?"У вариантов одинаковое количество голосов.":"Этот вариант выбрали "+leader.count+" раз"+(leader.count===1?"":"а")+". Всего учтено "+total+" голосов.";
+    }
+    load();setInterval(load,30000);
+  })();
+  </script>
+</body>
+</html>
