@@ -28,20 +28,16 @@
   </header>
 
   <main class="layout">
-    <nav class="crumbs" aria-label="Навигация">
-      <a href="./">Главная</a><span> / </span><span>Опрос</span>
-    </nav>
-
     <section class="intro">
-      <span class="eyebrow">МНЕНИЕ ЧИТАТЕЛЕЙ</span>
-      <h1>Твой голос важен!</h1>
-      <p>Ответь на вопрос школьной газеты «СОВА». Это займёт всего минуту.</p>
+      <span class="eyebrow">ТВОЁ МНЕНИЕ ИМЕЕТ ЗНАЧЕНИЕ</span>
+      <h1>Выбирай. Влияй.</h1>
+      <p>Один вопрос от «СОВЫ» — твой ответ может изменить школьную жизнь.</p>
     </section>
 
     <section class="poll-card" aria-labelledby="question">
-      <div class="poll-topline"><span class="tag">ОПРОС</span><span class="question-number">ВОПРОС № 1</span></div>
+      <div class="poll-topline"><span class="tag">ВОПРОС НЕДЕЛИ</span><span class="question-number">🦉 ГОЛОС ЧИТАТЕЛЯ</span></div>
       <h2 id="question">Загрузка вопроса…</h2>
-      <p class="hint" id="hint"></p>
+      <p class="hint" id="hint"></p><div class="selection-status" id="selection-status" aria-live="polite">Пока ничего не выбрано</div>
       <form id="vote-form">
         <fieldset id="options" class="options">
           <legend class="sr-only">Варианты ответа</legend>
@@ -49,15 +45,12 @@
         <button class="button" id="submit" type="submit" disabled>Проголосовать <span aria-hidden="true">→</span></button>
         <p class="message" id="message" role="status" aria-live="polite"></p>
       </form>
-      <div class="poll-footer">
-        <span>Один ответ от одного браузера</span>
-        <a href="./results/">Посмотреть результаты →</a>
-      </div>
+
     </section>
 
     <aside class="note-card">
       <div class="note-icon">✦</div>
-      <div><b>Голосуй честно</b><p>Выбирай вариант или варианты, которые действительно отражают твоё мнение.</p></div>
+      <div><b>Фишка «Голос недели»</b><p>Результаты не показываются участникам — так чужое мнение не влияет на твой выбор. Голосуй так, как думаешь именно ты.</p></div>
     </aside>
   </main>
 
@@ -73,6 +66,7 @@
       const optionsBox = document.getElementById('options');
       const submit = document.getElementById('submit');
       const message = document.getElementById('message');
+      const selectionStatus = document.getElementById('selection-status');
       const storageKey = 'sova-vote-' + config.id;
       const multiple = config.type === 'multiple';
 
@@ -90,7 +84,12 @@
         input.name = 'answer';
         input.value = option.id;
         input.addEventListener('change', () => {
-          submit.disabled = !optionsBox.querySelector('input:checked');
+          const selectedCount = optionsBox.querySelectorAll('input:checked').length;
+          submit.disabled = selectedCount === 0;
+          selectionStatus.textContent = selectedCount === 0
+            ? 'Пока ничего не выбрано'
+            : (multiple ? 'Выбрано вариантов: ' + selectedCount : 'Ответ выбран — можно голосовать');
+          selectionStatus.classList.toggle('has-selection', selectedCount > 0);
         });
         const marker = document.createElement('span');
         marker.className = 'option-marker';
@@ -103,7 +102,9 @@
 
       const previousVote = localStorage.getItem(storageKey);
       if (previousVote) {
-        message.textContent = 'С этого браузера уже отправлен ответ. Спасибо!';
+        message.textContent = 'Ты уже проголосовал(а). Спасибо за участие!';
+        selectionStatus.textContent = 'Голос уже отправлен';
+        selectionStatus.classList.add('has-selection');
         form.querySelectorAll('input').forEach(input => input.disabled = true);
         submit.hidden = true;
       }
@@ -117,7 +118,8 @@
         try {
           await window.SovaPoll.submit(config.id, selected);
           localStorage.setItem(storageKey, JSON.stringify(selected));
-          message.textContent = 'Спасибо! Твой голос учтён.';
+          message.textContent = 'Голос принят! Спасибо, что меняешь школьную жизнь.';
+          selectionStatus.textContent = '✓ Ответ успешно отправлен';
           form.querySelectorAll('input').forEach(input => input.disabled = true);
           submit.hidden = true;
         } catch (error) {
