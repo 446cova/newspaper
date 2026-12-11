@@ -19,7 +19,7 @@
     if (key && !key.startsWith("sb_publishable_")) {
       headers.Authorization = "Bearer " + key;
     }
-    const response = await fetch(config.supabaseUrl.replace(/\\/$/, "") + "/rest/v1/" + path, {
+    const response = await fetch(config.supabaseUrl.replace(/\/$/, "") + "/rest/v1/" + path, {
       ...options,
       headers
     });
