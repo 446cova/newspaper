@@ -15,5 +15,5 @@ window.POLL_CONFIG = {
   ],
   // Project URL Supabase. Публичный ключ добавим отдельно.
   supabaseUrl: "https://nqpifcndtsglrenfukak.supabase.co",
-  supabaseAnonKey: ""
+  supabaseAnonKey: "sb_publishable_sbaysQBo7d5WAB2W8bEZOg_195m01Sp"
 };
