@@ -8,15 +8,20 @@
     try { return JSON.parse(localStorage.getItem(localKey) || "{}"); } catch (_) { return {}; }
   }
   async function request(path, options = {}) {
-    const response = await fetch(config.supabaseUrl.replace(/\/$/, "") + "/rest/v1/" + path, {
+    const key = config.supabaseAnonKey;
+    const headers = {
+      apikey: key,
+      "Content-Type": "application/json",
+      Prefer: options.method === "POST" ? "return=minimal" : "count=exact",
+      ...(options.headers || {})
+    };
+    // Legacy anon keys are JWTs; new sb_publishable keys are not.
+    if (key && !key.startsWith("sb_publishable_")) {
+      headers.Authorization = "Bearer " + key;
+    }
+    const response = await fetch(config.supabaseUrl.replace(/\\/$/, "") + "/rest/v1/" + path, {
       ...options,
-      headers: {
-        apikey: config.supabaseAnonKey,
-        Authorization: "Bearer " + config.supabaseAnonKey,
-        "Content-Type": "application/json",
-        Prefer: options.method === "POST" ? "return=minimal" : "count=exact",
-        ...(options.headers || {})
-      }
+      headers
     });
     if (!response.ok) throw new Error("Сервис голосования ответил ошибкой (" + response.status + ").");
     return response;
