@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fffdf8">
+  <title>Опрос — СОВА</title>
+  <meta name="description" content="Опрос школьной газеты «СОВА». Поделитесь своим мнением!">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./poll-config.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="masthead-inner">
+      <div class="owl" aria-hidden="true">🦉</div>
+      <a class="wordmark" href="./">СОВА</a>
+      <div class="publication">
+        <b>ГБОУ ГИМНАЗИЯ № 446</b>
+        <span>Школьная газета · онлайн</span>
+        <small>ГОЛОС ЧИТАТЕЛЯ</small>
+      </div>
+    </div>
+    <div class="color-stripe"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </header>
+
+  <main class="layout">
+    <nav class="crumbs" aria-label="Навигация">
+      <a href="./">Главная</a><span> / </span><span>Опрос</span>
+    </nav>
+
+    <section class="intro">
+      <span class="eyebrow">МНЕНИЕ ЧИТАТЕЛЕЙ</span>
+      <h1>Твой голос важен!</h1>
+      <p>Ответь на вопрос школьной газеты «СОВА». Это займёт всего минуту.</p>
+    </section>
+
+    <section class="poll-card" aria-labelledby="question">
+      <div class="poll-topline"><span class="tag">ОПРОС</span><span class="question-number">ВОПРОС № 1</span></div>
+      <h2 id="question">Загрузка вопроса…</h2>
+      <p class="hint" id="hint"></p>
+      <form id="vote-form">
+        <fieldset id="options" class="options">
+          <legend class="sr-only">Варианты ответа</legend>
+        </fieldset>
+        <button class="button" id="submit" type="submit" disabled>Проголосовать <span aria-hidden="true">→</span></button>
+        <p class="message" id="message" role="status" aria-live="polite"></p>
+      </form>
+      <div class="poll-footer">
+        <span>Один ответ от одного браузера</span>
+        <a href="./results/">Посмотреть результаты →</a>
+      </div>
+    </section>
+
+    <aside class="note-card">
+      <div class="note-icon">✦</div>
+      <div><b>Голосуй честно</b><p>Выбирай вариант или варианты, которые действительно отражают твоё мнение.</p></div>
+    </aside>
+  </main>
+
+  <footer>
+    <b>ШКОЛЬНАЯ ГАЗЕТА «СОВА»</b>
+    <span>ГБОУ ГИМНАЗИЯ № 446</span>
+  </footer>
+
+  <script>
+    (() => {
+      const config = window.POLL_CONFIG;
+      const form = document.getElementById('vote-form');
+      const optionsBox = document.getElementById('options');
+      const submit = document.getElementById('submit');
+      const message = document.getElementById('message');
+      const storageKey = 'sova-vote-' + config.id;
+      const multiple = config.type === 'multiple';
+
+      document.title = config.title + ' — СОВА';
+      document.getElementById('question').textContent = config.question;
+      document.getElementById('hint').textContent = multiple
+        ? 'Можно выбрать несколько вариантов ответа.'
+        : 'Выбери один вариант ответа.';
+
+      config.options.forEach((option, index) => {
+        const label = document.createElement('label');
+        label.className = 'option';
+        const input = document.createElement('input');
+        input.type = multiple ? 'checkbox' : 'radio';
+        input.name = 'answer';
+        input.value = option.id;
+        input.addEventListener('change', () => {
+          submit.disabled = !optionsBox.querySelector('input:checked');
+        });
+        const marker = document.createElement('span');
+        marker.className = 'option-marker';
+        const text = document.createElement('span');
+        text.className = 'option-text';
+        text.textContent = option.text;
+        label.append(input, marker, text);
+        optionsBox.append(label);
+      });
+
+      const previousVote = localStorage.getItem(storageKey);
+      if (previousVote) {
+        message.textContent = 'С этого браузера уже отправлен ответ. Спасибо!';
+        form.querySelectorAll('input').forEach(input => input.disabled = true);
+        submit.hidden = true;
+      }
+
+      form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const selected = [...optionsBox.querySelectorAll('input:checked')].map(input => input.value);
+        if (!selected.length) return;
+        submit.disabled = true;
+        submit.textContent = 'Отправляем…';
+        try {
+          await window.SovaPoll.submit(config.id, selected);
+          localStorage.setItem(storageKey, JSON.stringify(selected));
+          message.textContent = 'Спасибо! Твой голос учтён.';
+          form.querySelectorAll('input').forEach(input => input.disabled = true);
+          submit.hidden = true;
+        } catch (error) {
+          message.textContent = error.message || 'Не удалось отправить голос. Попробуй ещё раз.';
+          submit.disabled = false;
+          submit.innerHTML = 'Проголосовать <span aria-hidden="true">→</span>';
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
