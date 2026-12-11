@@ -21,7 +21,7 @@
       <div class="publication">
         <b>ГБОУ ГИМНАЗИЯ № 446</b>
         <span>Школьная газета · онлайн</span>
-        <small><a href="./answers.html" style="color:inherit;text-decoration:none">РЕЗУЛЬТАТЫ ОПРОСА ↗</a></small>
+        <small id="edition-date" aria-label="Дата выпуска"></small><small><a href="./answers.html" style="color:inherit;text-decoration:none">РЕЗУЛЬТАТЫ ОПРОСА ↗</a></small>
       </div>
     </div>
     <div class="color-stripe"><i></i><i></i><i></i><i></i><i></i><i></i></div>
@@ -29,7 +29,7 @@
 
   <main class="layout">
     <section class="intro">
-      <span class="eyebrow">ТВОЁ МНЕНИЕ ИМЕЕТ ЗНАЧЕНИЕ</span>
+      <span class="eyebrow" id="greeting">ТВОЁ МНЕНИЕ ИМЕЕТ ЗНАЧЕНИЕ</span>
       <h1>Выбирай. Влияй.</h1>
       <p>Один вопрос от «СОВЫ» — твой ответ может изменить школьную жизнь.</p>
     </section>
@@ -65,6 +65,23 @@
       const selectionStatus = document.getElementById('selection-status');
       const storageKey = 'sova-vote-' + config.id;
       const multiple = config.type === 'multiple';
+
+      // Небольшая редакционная деталь: приветствие зависит от местного времени читателя.
+      const now = new Date();
+      const hour = now.getHours();
+      const period = hour < 5 ? 'night' : hour < 12 ? 'morning' : hour < 18 ? 'day' : 'evening';
+      const greetings = {
+        morning: ['Доброе утро! Начнём день с твоего мнения.', 'Утро добрым бывает — особенно с хорошим вопросом.', 'Пока школа просыпается, у тебя уже есть голос.'],
+        day: ['Добрый день! Заглянем в школьную повестку?', 'Самое время сказать, что ты думаешь.', 'На связи? У «СОВЫ» есть вопрос к тебе.'],
+        evening: ['Добрый вечер! Передай «СОВЕ» своё мнение.', 'Вечер — хорошее время подвести школьные итоги.', 'Пара минут — и твой голос уже учтён.'],
+        night: ['Не спится? У «СОВЫ» есть один вопрос.', 'Тихая ночь, важное мнение.', 'Даже ночью твой голос имеет значение.']
+      };
+      const daySeed = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86400000);
+      const greeting = greetings[period][daySeed % greetings[period].length];
+      document.getElementById('greeting').textContent = greeting;
+      document.getElementById('edition-date').textContent = new Intl.DateTimeFormat('ru-RU', {
+        weekday: 'long', day: 'numeric', month: 'long'
+      }).format(now).toLocaleUpperCase('ru-RU');
 
       document.title = config.title + ' — СОВА';
       document.getElementById('question').textContent = config.question;
