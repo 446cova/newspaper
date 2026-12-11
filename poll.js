@@ -23,7 +23,16 @@
       ...options,
       headers
     });
-    if (!response.ok) throw new Error("Сервис голосования ответил ошибкой (" + response.status + ").");
+    if (!response.ok) {
+      const body = await response.text();
+      let detail = body;
+      try {
+        const parsed = JSON.parse(body);
+        detail = parsed.message || parsed.hint || parsed.error_description || parsed.error || body;
+        if (parsed.code) detail += " [" + parsed.code + "]";
+      } catch (_) {}
+      throw new Error("Supabase (" + response.status + "): " + (detail || "Неизвестная ошибка API."));
+    }
     return response;
   }
   async function submit(pollId, selected) {
