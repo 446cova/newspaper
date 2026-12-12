@@ -84,6 +84,7 @@
       document.getElementById('progress-fill').style.width=(count/cfg.questions.length*100)+'%';
     };
     const showNext=()=>{
+      updateProgress();
       while(currentIndex<cfg.questions.length && localStorage.getItem(storageKey(cfg.questions[currentIndex]))) currentIndex++;
       sections.forEach(section=>{section.hidden=true;section.classList.remove('question-enter');});
       if(currentIndex>=cfg.questions.length){
