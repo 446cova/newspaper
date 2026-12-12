@@ -11,7 +11,6 @@
   <link href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./style.css">
   <script src="./poll-config.js"></script>
-  <script src="./poll.js"></script>
 </head>
 <body>
   <header class="masthead">
@@ -56,92 +55,61 @@
   </footer>
 
   <script>
-    (() => {
-      const config = window.POLL_CONFIG;
-      const form = document.getElementById('vote-form');
-      const optionsBox = document.getElementById('options');
-      const submit = document.getElementById('submit');
-      const message = document.getElementById('message');
-      const selectionStatus = document.getElementById('selection-status');
-      const storageKey = 'sova-vote-' + config.id;
-      const multiple = config.type === 'multiple';
-
-      // Небольшая редакционная деталь: приветствие зависит от местного времени читателя.
-      const now = new Date();
-      const hour = now.getHours();
-      const period = hour < 5 ? 'night' : hour < 12 ? 'morning' : hour < 18 ? 'day' : 'evening';
-      const greetings = {
-        morning: ['Доброе утро! Начнём день с твоего мнения.', 'Утро добрым бывает — особенно с хорошим вопросом.', 'Пока школа просыпается, у тебя уже есть голос.'],
-        day: ['Добрый день! Заглянем в школьную повестку?', 'Самое время сказать, что ты думаешь.', 'На связи? У «СОВЫ» есть вопрос к тебе.'],
-        evening: ['Добрый вечер! Передай «СОВЕ» своё мнение.', 'Вечер — хорошее время подвести школьные итоги.', 'Пара минут — и твой голос уже учтён.'],
-        night: ['Не спится? У «СОВЫ» есть один вопрос.', 'Тихая ночь, важное мнение.', 'Даже ночью твой голос имеет значение.']
-      };
-      const daySeed = Math.floor(new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 86400000);
-      const greeting = greetings[period][daySeed % greetings[period].length];
-      document.getElementById('greeting').textContent = greeting;
-      document.getElementById('edition-date').textContent = new Intl.DateTimeFormat('ru-RU', {
-        weekday: 'long', day: 'numeric', month: 'long'
-      }).format(now).toLocaleUpperCase('ru-RU');
-
-      document.title = config.title + ' — СОВА';
-      document.getElementById('question').textContent = config.question;
-      document.getElementById('hint').textContent = multiple
-        ? 'Можно выбрать несколько вариантов ответа.'
-        : 'Выбери один вариант ответа.';
-
-      config.options.forEach((option, index) => {
-        const label = document.createElement('label');
-        label.className = 'option';
-        const input = document.createElement('input');
-        input.type = multiple ? 'checkbox' : 'radio';
-        input.name = 'answer';
-        input.value = option.id;
-        input.addEventListener('change', () => {
-          const selectedCount = optionsBox.querySelectorAll('input:checked').length;
-          submit.disabled = selectedCount === 0;
-          selectionStatus.textContent = selectedCount === 0
-            ? 'Пока ничего не выбрано'
-            : (multiple ? 'Выбрано вариантов: ' + selectedCount : 'Ответ выбран — можно голосовать');
-          selectionStatus.classList.toggle('has-selection', selectedCount > 0);
-        });
-        const marker = document.createElement('span');
-        marker.className = 'option-marker';
-        const text = document.createElement('span');
-        text.className = 'option-text';
-        text.textContent = option.text;
-        label.append(input, marker, text);
-        optionsBox.append(label);
+  (() => {
+    const cfg=window.POLL_CONFIG, root=document.querySelector('.layout');
+    const storageKey=q=>'sova-vote-'+cfg.id+'-'+q.id;
+    const escapeHtml=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const now=new Date(), hour=now.getHours(), period=hour<5?'night':hour<12?'morning':hour<18?'day':'evening';
+    const greetings={
+      morning:['Доброе утро! В этом выпуске есть пять вопросов к тебе.','Пока школа просыпается, самое время поделиться мнением.','Начнём день с маленькой газетной викторины?'],
+      day:['Добрый день! Заглянем в новый выпуск «СОВЫ»?','Пять вопросов — и твой голос в истории этого выпуска.','На связи? У редакции есть несколько вопросов.'],
+      evening:['Добрый вечер! Удели минуту школьной газете.','Вечер — отличное время оценить новый выпуск.','«СОВА» приготовила для тебя пять вопросов.'],
+      night:['Не спится? У «СОВЫ» есть пять вопросов.','Тихая ночь — время для маленькой викторины.','Даже ночью твоё мнение важно.']
+    };
+    const seed=Math.floor(new Date(now.getFullYear(),now.getMonth(),now.getDate()).getTime()/86400000);
+    document.getElementById('greeting').textContent=greetings[period][seed%3];
+    document.getElementById('edition-date').textContent=new Intl.DateTimeFormat('ru-RU',{weekday:'long',day:'numeric',month:'long'}).format(now);
+    document.title=cfg.title+' — СОВА';
+    const intro=document.querySelector('.intro p');intro.textContent='Четыре вопроса о содержании номера и один — об оформлении. Поделись своим мнением!';
+    const card=document.querySelector('.poll-card');
+    card.innerHTML='<div class="poll-topline"><span class="tag">НОВЫЙ ВЫПУСК</span><span class="question-number">5 ВОПРОСОВ · 1 МНЕНИЕ</span></div><div class="issue-progress"><div class="issue-progress-top"><span id="progress-label">ВОПРОС 1 ИЗ 5</span><span id="progress-percent">0%</span></div><div class="issue-track"><i id="progress-fill"></i></div></div><div id="question-list"></div><div class="issue-complete" id="issue-complete" hidden>✦ Спасибо! Ты ответил(а) на все вопросы выпуска.</div>';
+    const list=document.getElementById('question-list');
+    const updateProgress=()=>{
+      const count=cfg.questions.filter(q=>localStorage.getItem(storageKey(q))).length;
+      document.getElementById('progress-label').textContent='ОТВЕЧЕНО '+count+' ИЗ '+cfg.questions.length;
+      document.getElementById('progress-percent').textContent=Math.round(count/cfg.questions.length*100)+'%';
+      document.getElementById('progress-fill').style.width=(count/cfg.questions.length*100)+'%';
+      document.getElementById('issue-complete').hidden=count!==cfg.questions.length;
+    };
+    cfg.questions.forEach((q,index)=>{
+      const section=document.createElement('section');section.className='question-block';section.id='question-'+q.id;
+      const saved=localStorage.getItem(storageKey(q));
+      section.innerHTML='<div class="question-meta"><span>ВОПРОС '+String(index+1).padStart(2,'0')+'</span><span class="question-state">'+(saved?'ОТВЕТ ПРИНЯТ':'')+'</span></div><h2>'+escapeHtml(q.question)+'</h2>'+(q.subtitle?'<p class="hint">'+escapeHtml(q.subtitle)+'</p>':'<p class="hint">Выбери один вариант ответа.</p>')+'<form class="answer-form"><fieldset class="options"><legend class="sr-only">'+escapeHtml(q.question)+'</legend></fieldset><button class="button" type="submit" '+(saved?'hidden':'disabled')+'>Ответить <span aria-hidden="true">→</span></button><p class="message" role="status">'+(saved?'Твой ответ сохранён. Спасибо!':'')+'</p></form>';
+      const form=section.querySelector('form'), options=section.querySelector('fieldset'), button=section.querySelector('button');
+      q.options.forEach(o=>{
+        const label=document.createElement('label');label.className='option';
+        const input=document.createElement('input');input.type='radio';input.name='answer';input.value=o.id;input.disabled=Boolean(saved);
+        const marker=document.createElement('span');marker.className='option-marker';
+        const text=document.createElement('span');text.className='option-text';text.textContent=o.text;
+        label.append(input,marker,text);options.append(label);
+        input.addEventListener('change',()=>{button.disabled=!options.querySelector('input:checked');});
       });
-
-      const previousVote = localStorage.getItem(storageKey);
-      if (previousVote) {
-        message.textContent = 'Ты уже проголосовал(а). Спасибо за участие!';
-        selectionStatus.textContent = 'Голос уже отправлен';
-        selectionStatus.classList.add('has-selection');
-        form.querySelectorAll('input').forEach(input => input.disabled = true);
-        submit.hidden = true;
-      }
-
-      form.addEventListener('submit', async event => {
-        event.preventDefault();
-        const selected = [...optionsBox.querySelectorAll('input:checked')].map(input => input.value);
-        if (!selected.length) return;
-        submit.disabled = true;
-        submit.textContent = 'Отправляем…';
-        try {
-          await window.SovaPoll.submit(config.id, selected);
-          localStorage.setItem(storageKey, JSON.stringify(selected));
-          message.textContent = 'Голос принят! Спасибо, что меняешь школьную жизнь.';
-          selectionStatus.textContent = '✓ Ответ успешно отправлен';
-          form.querySelectorAll('input').forEach(input => input.disabled = true);
-          submit.hidden = true;
-        } catch (error) {
-          message.textContent = error.message || 'Не удалось отправить голос. Попробуй ещё раз.';
-          submit.disabled = false;
-          submit.innerHTML = 'Проголосовать <span aria-hidden="true">→</span>';
-        }
+      if(saved){section.classList.add('is-complete');}
+      form.addEventListener('submit',async e=>{
+        e.preventDefault();const choice=options.querySelector('input:checked');if(!choice)return;
+        button.disabled=true;button.textContent='Отправляем…';
+        try{
+          await window.SovaPoll.submit(cfg.id+'-'+q.id,[choice.value]);
+          localStorage.setItem(storageKey(q),choice.value);
+          options.querySelectorAll('input').forEach(input=>input.disabled=true);
+          button.hidden=true;form.querySelector('.message').textContent='✓ Ответ принят. Спасибо!';
+          section.querySelector('.question-state').textContent='ОТВЕТ ПРИНЯТ';section.classList.add('is-complete');updateProgress();
+        }catch(err){form.querySelector('.message').textContent=err.message||'Не удалось отправить ответ. Попробуй ещё раз.';button.disabled=false;button.innerHTML='Ответить <span aria-hidden="true">→</span>';}
       });
-    })();
+      list.append(section);
+    });
+    updateProgress();
+  })();
   </script>
 </body>
 </html>
