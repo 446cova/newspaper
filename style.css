@@ -35,3 +35,17 @@ a:focus-visible,button:focus-visible,.option:has(input:focus-visible){outline:3p
 .question-block.is-complete{opacity:.82}
 .issue-complete{margin-top:20px;padding:18px;border-radius:16px;background:#e8f5ef;color:#16796f;font-weight:800;text-align:center}
 @media(prefers-reduced-motion:reduce){.issue-track i{transition:none}}
+
+
+/* One-question-at-a-time flow and editorial thank-you */
+.question-block[hidden],.issue-complete[hidden]{display:none!important}
+.question-enter{animation:question-arrive .32s ease both}
+@keyframes question-arrive{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.issue-complete{padding:clamp(24px,6vw,42px);background:linear-gradient(145deg,#fff5e9,#f2efff);border:1px solid #f0dfcc;color:var(--navy);text-align:center}
+.issue-complete .thanks-mark{font-size:34px;color:var(--orange);line-height:1;margin-bottom:12px}
+.issue-complete .thanks-kicker{font-size:11px;letter-spacing:.14em;font-weight:900;color:var(--orange)}
+.issue-complete h2{margin:12px 0;font-size:clamp(26px,5vw,36px);color:var(--navy)}
+.issue-complete p{max-width:470px;margin:10px auto;color:#586174;font-weight:500;line-height:1.6}
+.issue-complete .thanks-signature{margin-top:22px;color:var(--navy)}
+.issue-complete .thanks-signature strong{color:var(--orange)}
+@media(prefers-reduced-motion:reduce){.question-enter{animation:none}}
