@@ -20,3 +20,18 @@
 a:focus-visible,button:focus-visible,.option:has(input:focus-visible){outline:3px solid var(--blue);outline-offset:4px}
 .option:has(input:focus-visible){border-color:var(--blue)}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Multi-question issue experience */
+.poll-card{padding:clamp(20px,4vw,34px)}
+.issue-progress{margin:22px 0 26px;padding:14px 16px;background:#fff8ee;border-radius:14px}
+.issue-progress-top{display:flex;justify-content:space-between;color:var(--gray);font-size:11px;font-weight:900;letter-spacing:.08em}
+.issue-track{height:7px;border-radius:99px;background:#e9dfd1;overflow:hidden;margin-top:10px}
+.issue-track i{display:block;width:0;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--orange),var(--sun));transition:width .35s ease}
+.question-block{padding:22px 0;border-top:1px solid var(--line);scroll-margin-top:20px}
+.question-meta{display:flex;justify-content:space-between;gap:12px;color:var(--orange);font-size:11px;font-weight:900;letter-spacing:.1em}
+.question-state{color:var(--teal)}
+.question-block h2{font-size:clamp(21px,3.8vw,27px);line-height:1.25;color:var(--navy);margin:12px 0 7px}
+.question-block .hint{margin:0 0 15px}
+.question-block.is-complete{opacity:.82}
+.issue-complete{margin-top:20px;padding:18px;border-radius:16px;background:#e8f5ef;color:#16796f;font-weight:800;text-align:center}
+@media(prefers-reduced-motion:reduce){.issue-track i{transition:none}}
