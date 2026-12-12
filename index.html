@@ -74,41 +74,65 @@
     const card=document.querySelector('.poll-card');
     card.innerHTML='<div class="poll-topline"><span class="tag">НОВЫЙ ВЫПУСК</span><span class="question-number">5 ВОПРОСОВ · 1 МНЕНИЕ</span></div><div class="issue-progress"><div class="issue-progress-top"><span id="progress-label">ВОПРОС 1 ИЗ 5</span><span id="progress-percent">0%</span></div><div class="issue-track"><i id="progress-fill"></i></div></div><div id="question-list"></div><div class="issue-complete" id="issue-complete" hidden>✦ Спасибо! Ты ответил(а) на все вопросы выпуска.</div>';
     const list=document.getElementById('question-list');
+    const complete=document.getElementById('issue-complete');
+    const sections=[];
+    let currentIndex=0;
     const updateProgress=()=>{
       const count=cfg.questions.filter(q=>localStorage.getItem(storageKey(q))).length;
-      document.getElementById('progress-label').textContent='ОТВЕЧЕНО '+count+' ИЗ '+cfg.questions.length;
+      document.getElementById('progress-label').textContent='ВОПРОС '+Math.min(count+1,cfg.questions.length)+' ИЗ '+cfg.questions.length;
       document.getElementById('progress-percent').textContent=Math.round(count/cfg.questions.length*100)+'%';
       document.getElementById('progress-fill').style.width=(count/cfg.questions.length*100)+'%';
-      document.getElementById('issue-complete').hidden=count!==cfg.questions.length;
+    };
+    const showNext=()=>{
+      while(currentIndex<cfg.questions.length && localStorage.getItem(storageKey(cfg.questions[currentIndex]))) currentIndex++;
+      sections.forEach(section=>{section.hidden=true;section.classList.remove('question-enter');});
+      if(currentIndex>=cfg.questions.length){
+        complete.hidden=false;
+        document.getElementById('progress-label').textContent='ВСЕ ВОПРОСЫ ПРОЙДЕНЫ';
+        document.getElementById('progress-percent').textContent='100%';
+        document.getElementById('progress-fill').style.width='100%';
+        complete.innerHTML='<div class="thanks-mark">✦</div><span class="thanks-kicker">РЕДАКЦИЯ «СОВЫ»</span><h2>Спасибо за твоё мнение!</h2><p>Ты ответил(а) на все вопросы этого выпуска. Каждый голос помогает нам становиться лучше и делать газету интереснее.</p><p class="thanks-signature">С теплом,<br><strong>редакция «СОВА» 🦉</strong></p>';
+        return;
+      }
+      complete.hidden=true;
+      const active=sections[currentIndex];
+      active.hidden=false;
+      active.classList.add('question-enter');
+      document.getElementById('progress-label').textContent='ВОПРОС '+(currentIndex+1)+' ИЗ '+cfg.questions.length;
+      if(currentIndex>0) active.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'nearest'});
     };
     cfg.questions.forEach((q,index)=>{
-      const section=document.createElement('section');section.className='question-block';section.id='question-'+q.id;
-      const saved=localStorage.getItem(storageKey(q));
-      section.innerHTML='<div class="question-meta"><span>ВОПРОС '+String(index+1).padStart(2,'0')+'</span><span class="question-state">'+(saved?'ОТВЕТ ПРИНЯТ':'')+'</span></div><h2>'+escapeHtml(q.question)+'</h2>'+(q.subtitle?'<p class="hint">'+escapeHtml(q.subtitle)+'</p>':'<p class="hint">Выбери один вариант ответа.</p>')+'<form class="answer-form"><fieldset class="options"><legend class="sr-only">'+escapeHtml(q.question)+'</legend></fieldset><button class="button" type="submit" '+(saved?'hidden':'disabled')+'>Ответить <span aria-hidden="true">→</span></button><p class="message" role="status">'+(saved?'Твой ответ сохранён. Спасибо!':'')+'</p></form>';
+      const section=document.createElement('section');section.className='question-block';section.id='question-'+q.id;section.hidden=true;
+      section.innerHTML='<div class="question-meta"><span>ВОПРОС '+String(index+1).padStart(2,'0')+'</span><span class="question-state"></span></div><h2>'+escapeHtml(q.question)+'</h2>'+(q.subtitle?'<p class="hint">'+escapeHtml(q.subtitle)+'</p>':'<p class="hint">Выбери один вариант ответа.</p>')+'<form class="answer-form"><fieldset class="options"><legend class="sr-only">'+escapeHtml(q.question)+'</legend></fieldset><button class="button" type="submit" disabled>Ответить <span aria-hidden="true">→</span></button><p class="message" role="status" aria-live="polite"></p></form>';
       const form=section.querySelector('form'), options=section.querySelector('fieldset'), button=section.querySelector('button');
       q.options.forEach(o=>{
         const label=document.createElement('label');label.className='option';
-        const input=document.createElement('input');input.type='radio';input.name='answer';input.value=o.id;input.disabled=Boolean(saved);
+        const input=document.createElement('input');input.type='radio';input.name='answer-'+q.id;input.value=o.id;
         const marker=document.createElement('span');marker.className='option-marker';
         const text=document.createElement('span');text.className='option-text';text.textContent=o.text;
         label.append(input,marker,text);options.append(label);
         input.addEventListener('change',()=>{button.disabled=!options.querySelector('input:checked');});
       });
-      if(saved){section.classList.add('is-complete');}
       form.addEventListener('submit',async e=>{
         e.preventDefault();const choice=options.querySelector('input:checked');if(!choice)return;
         button.disabled=true;button.textContent='Отправляем…';
         try{
           await window.SovaPoll.submit(cfg.id+'-'+q.id,[choice.value]);
           localStorage.setItem(storageKey(q),choice.value);
-          options.querySelectorAll('input').forEach(input=>input.disabled=true);
-          button.hidden=true;form.querySelector('.message').textContent='✓ Ответ принят. Спасибо!';
-          section.querySelector('.question-state').textContent='ОТВЕТ ПРИНЯТ';section.classList.add('is-complete');updateProgress();
-        }catch(err){form.querySelector('.message').textContent=err.message||'Не удалось отправить ответ. Попробуй ещё раз.';button.disabled=false;button.innerHTML='Ответить <span aria-hidden="true">→</span>';}
+          form.querySelector('.message').textContent='Ответ принят. Переходим дальше…';
+          section.querySelector('.question-state').textContent='ОТВЕТ ПРИНЯТ';
+          section.classList.add('is-complete');
+          updateProgress();
+          currentIndex=index+1;
+          window.setTimeout(showNext,450);
+        }catch(err){
+          form.querySelector('.message').textContent=err.message||'Не удалось отправить ответ. Попробуй ещё раз.';
+          button.disabled=false;button.innerHTML='Ответить <span aria-hidden="true">→</span>';
+        }
       });
-      list.append(section);
+      sections.push(section);list.append(section);
     });
-    updateProgress();
+    showNext();
   })();
   </script>
 </body>
